@@ -1,10 +1,14 @@
 FROM php:8.6.1-fpm
 
+# mbstring is no longer bundled since PHP 8.6 (symfony/polyfill-mbstring hides that from composer);
+# the loop fails the build if an extension is missing.
 RUN apt-get update && apt-get install -y \
     libsqlite3-dev \
+    libonig-dev \
     unzip \
-    && docker-php-ext-install pdo pdo_mysql pdo_sqlite \
-    && rm -rf /var/lib/apt/lists/*
+    && docker-php-ext-install pdo pdo_mysql pdo_sqlite mbstring \
+    && rm -rf /var/lib/apt/lists/* \
+    && for ext in pdo_mysql pdo_sqlite mbstring; do php -m | grep -qx "$ext" || { echo "missing PHP extension $ext"; exit 1; }; done
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
