@@ -26,7 +26,7 @@ jobs:
 
     strategy:
       matrix:
-        php-version: ['8.4']
+        php-version: ['8.6']
 
     steps:
       - uses: actions/checkout@v7
@@ -66,11 +66,11 @@ jobs:
         run: vendor/bin/phpunit tests/Integration
 
       - name: Generate coverage report
-        if: matrix.php-version == '8.4'
+        if: matrix.php-version == '8.6'
         run: vendor/bin/phpunit tests --coverage-clover coverage.xml
 
       - name: Upload coverage to Codecov
-        if: matrix.php-version == '8.4'
+        if: matrix.php-version == '8.6'
         uses: codecov/codecov-action@v7
         with:
           files: ./coverage.xml
